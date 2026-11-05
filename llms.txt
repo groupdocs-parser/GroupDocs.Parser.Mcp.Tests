@@ -2,21 +2,22 @@
 
 Integration tests and deployment how-to guides for GroupDocs.Parser.Mcp — the MCP server that exposes GroupDocs.Parser for .NET to AI agents (Claude, Cursor, VS Code / GitHub Copilot, and other MCP-compatible clients).
 
-This repo validates the **published distribution** end-to-end and doubles as a reference for using it from every supported channel. Currently the published distribution is Docker-only (the NuGet path is blocked by the 250 MB package-size limit on the engine DLL).
+This repo validates the **published distribution** end-to-end and doubles as a reference for using it from every supported channel. Since 26.11.0 the server is on NuGet.org (dnx / global tool) as a RID-specific .NET tool — a small pointer package plus one package per platform; the Docker image on GHCR is the second channel. Versions 26.10.2 and earlier exist only as Docker images.
 
 ## Primary repository
 
 - MCP server source: https://github.com/groupdocs-parser/GroupDocs.Parser.Mcp
-- Docker images: ghcr.io/groupdocs-parser/parser-net-mcp and docker.io/groupdocs/parser-net-mcp
-- NuGet package: (BLOCKED) — the engine DLL exceeds NuGet's 250 MB limit; awaiting upstream resolution.
+- NuGet package: https://www.nuget.org/packages/GroupDocs.Parser.Mcp (pointer) + GroupDocs.Parser.Mcp.<rid> for win-x64, win-arm64, linux-x64, linux-arm64, osx-x64, osx-arm64
+- Docker image: ghcr.io/groupdocs-parser/parser-net-mcp
 
 ## Deployment channels covered by how-to guides
 
-- how-to/02-run-via-docker.md — container image + docker-compose (the recommended path)
-- how-to/04-use-with-claude-desktop.md — Claude Desktop config (with Docker)
-- how-to/05-use-with-vscode-copilot.md — VS Code / GitHub Copilot config (with Docker)
+- how-to/01-install-from-nuget.md — dnx (recommended) + global dotnet tool; .NET 10 SDK, ~230 MB one-time download
+- how-to/02-run-via-docker.md — container image + docker-compose
+- how-to/03-verify-mcp-registry.md — MCP registry discovery and NuGet.org auto-generated mcp.json
+- how-to/04-use-with-claude-desktop.md — Claude Desktop stdio config
+- how-to/05-use-with-vscode-copilot.md — VS Code / GitHub Copilot config
 - how-to/06-run-integration-tests.md — run this repo's test suite locally and in CI
-- (how-to/01 and how-to/03 are written for the NuGet/MCP-registry path and currently don't apply to Parser — kept for symmetry with sibling MCP repos.)
 
 ## MCP tools exposed by the server
 
@@ -35,7 +36,8 @@ This repo validates the **published distribution** end-to-end and doubles as a r
 
 ## Key facts for AI agents
 
-- Testing the shipped distribution (currently Docker only), not the source. No project reference to the server.
+- Testing the published artifacts, not the source. No project reference to the server. The fixture launches the server via MCP_SERVER_IMAGE (docker run), else MCP_SERVER_DLL (dotnet <dll>), else dnx against nuget.org; the version under test is McpPackageVersion (default 26.11.0) or MCP_PACKAGE_VERSION.
+- CI: integration.yml runs the dnx suite on ubuntu / windows / macos (macOS non-blocking) plus a docker job against the GHCR image; metered.yml runs via dnx.
 - Tool names on the wire are snake_case: extract_text, extract_images, extract_metadata, extract_tables, extract_barcodes, get_document_info.
 - Evaluation-mode is non-blocking — the engine still produces output, just possibly truncated / watermarked. Tests pass regardless of license.
 - Real fixtures live in `Files/` and are sourced from the upstream `GroupDocs.Parser-for-.NET` Examples repo. Drop new fixtures there and document provenance in `Files/README.md`.

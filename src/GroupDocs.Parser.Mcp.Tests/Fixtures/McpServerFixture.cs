@@ -9,11 +9,9 @@ namespace GroupDocs.Parser.Mcp.IntegrationTests.Fixtures;
 ///
 /// Three launch channels, picked by environment variable — the first one set wins:
 ///
-///   MCP_SERVER_IMAGE  docker run of that image. THE channel for this product: Parser ships
-///                     Docker-only (the packed tool exceeds NuGet.org's 250 MB limit), so the
-///                     dnx channel below cannot resolve a package and its tests are skipped
-///                     in CI. The storage folder is bind-mounted at /data, so the host-side
-///                     assertions in these tests see exactly what the container wrote.
+///   MCP_SERVER_IMAGE  docker run of that image (the integration workflow's docker job). The
+///                     storage folder is bind-mounted at /data, so the host-side assertions in
+///                     these tests see exactly what the container wrote.
 ///   MCP_SERVER_DLL    dotnet &lt;dll&gt;, for testing a local build before it is published.
 ///   (neither)         dnx against the published NuGet package.
 public sealed class McpServerFixture : IAsyncLifetime

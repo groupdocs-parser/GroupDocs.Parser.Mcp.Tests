@@ -4,7 +4,7 @@ Step-by-step guides for verifying and using every deployment channel of
 [`GroupDocs.Parser.Mcp`](https://www.nuget.org/packages/GroupDocs.Parser.Mcp).
 
 Each guide is self-contained — pick the one that matches your workflow. They
-all point at the same published artifact (`26.4.4` at time of writing).
+all point at the same published release (`26.11.0` at time of writing).
 
 | # | Guide | When to use |
 |---|---|---|
@@ -27,13 +27,15 @@ all point at the same published artifact (`26.4.4` at time of writing).
 
 ## Common context
 
-- All guides target `GroupDocs.Parser.Mcp@26.5.0`. Substitute a newer version
+- All guides target `GroupDocs.Parser.Mcp@26.11.0`. Substitute a newer version
   freely — the interfaces haven't changed.
 - Tools exposed on the wire (snake_case): `extract_text`, `extract_images`,
   `extract_metadata`, `extract_tables`, `extract_barcodes`, `get_document_info`.
-- **As of 26.5.0, distribution is Docker-only** (the NuGet path is blocked by
-  the 250 MB package-size limit on the engine DLL). Guides 01 and 03 reference
-  the NuGet/MCP-registry path and currently don't apply to Parser.
+- **Since 26.11.0 the server is on NuGet.org** as a RID-specific .NET tool — a
+  small pointer package plus one package per platform, which `dnx` picks for
+  you. Needs the .NET 10 SDK; the first launch downloads ~230 MB once. The
+  Docker image on GHCR is the second channel. Versions 26.10.2 and earlier
+  exist only as Docker images.
 - All 6 Parser tools work in evaluation mode without a license. Text outputs
   may be truncated and some responses may carry an `[Evaluation mode] Output
   may be limited.` banner. Setting `GROUPDOCS_LICENSE_PATH` suppresses these.

@@ -8,13 +8,13 @@ release is healthy before promoting it, or gate CI on live smoke checks.
 ## Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-- Network access to nuget.org (the first run downloads the package)
+- Network access to nuget.org (the first run downloads the ~230 MB platform package)
 - Optional: a GroupDocs license file to unlock the licensed-mode tests
 
 ## Run locally
 
 ```bash
-# All 12 tests against the default pinned version (26.4.4)
+# All 12 tests against the default pinned version (26.11.0)
 dotnet test -c Release
 ```
 
@@ -22,17 +22,17 @@ dotnet test -c Release
 
 ```bash
 # Via MSBuild property
-dotnet test -c Release -p:McpPackageVersion=26.4.4
+dotnet test -c Release -p:McpPackageVersion=26.11.0
 
 # Or via env var
-MCP_PACKAGE_VERSION=26.4.4 dotnet test -c Release
+MCP_PACKAGE_VERSION=26.11.0 dotnet test -c Release
 ```
 
 Version resolution order (highest wins):
 
 1. `MCP_PACKAGE_VERSION` environment variable
 2. `McpPackageVersion` MSBuild property → baked into assembly metadata
-3. Default: `26.4.4`
+3. Default: `26.11.0`
 
 ## Unlock licensed-mode tests
 
@@ -93,7 +93,7 @@ Passed  ErrorHandlingTests.PasswordParameter_IsAcceptedByTool
 Total: ~22 (including parameterised cases), Passed: all, Time: ~40s
 ```
 
-The first test run is slower (~60s) because `dnx` downloads the package into
+The first test run is slower (a minute or more) because `dnx` downloads the ~230 MB platform package into
 the NuGet cache.
 
 ## Add real-world fixtures
@@ -134,7 +134,16 @@ runs on four triggers:
   repo's publish pipeline after `dotnet nuget push`. Payload:
   `{ "package_version": "x.y.z" }`.
 
-Matrix: `ubuntu-latest`, `windows-latest`, `macos-latest`.
+Jobs:
+
+- **dnx** — matrix `ubuntu-latest`, `windows-latest`, `macos-latest` (macOS is
+  non-blocking), against the published NuGet package.
+- **docker** — `ubuntu-latest`, the same suite against the GHCR image
+  (`ghcr.io/groupdocs-parser/parser-net-mcp:latest`, or the `image` input) via
+  the fixture's `MCP_SERVER_IMAGE` channel.
+
+[.github/workflows/metered.yml](../.github/workflows/metered.yml) runs the
+metered-licensing tests via `dnx` (weekly + manual; each run spends real credit).
 
 ### Wire the release-smoke hook in the server repo
 
@@ -181,7 +190,7 @@ mkdir -p /tmp/gd && cp some.pdf /tmp/gd/
   echo '{"jsonrpc":"2.0","method":"notifications/initialized"}'
   echo '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"extract_metadata","arguments":{"file":{"filePath":"some.pdf"}}}}'
   sleep 5
-) | GROUPDOCS_MCP_STORAGE_PATH=/tmp/gd dnx GroupDocs.Parser.Mcp@26.4.4 --yes \
+) | GROUPDOCS_MCP_STORAGE_PATH=/tmp/gd dnx GroupDocs.Parser.Mcp@26.11.0 --yes \
     > stdout.log 2> stderr.log
 tail -50 stderr.log
 ```

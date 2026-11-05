@@ -30,7 +30,7 @@ Create the file at the root of your workspace:
     "groupdocs-parser": {
       "type": "stdio",
       "command": "dnx",
-      "args": ["GroupDocs.Parser.Mcp@26.4.4", "--yes"],
+      "args": ["GroupDocs.Parser.Mcp@26.11.0", "--yes"],
       "env": {
         "GROUPDOCS_MCP_STORAGE_PATH": "${input:storage_path}"
       }

@@ -1,16 +1,5 @@
 name: integration
 
-# ─────────────────────────────────────────────────────────────────────────────
-# NUGET INTEGRATION SKIPPED — Parser is Docker-first (nupkg >250 MB, not on NuGet).
-# The suite launches the server via `dnx GroupDocs.Parser.Mcp@<version>` pulled from
-# NuGet.org, which cannot resolve while the package is unpublished. So the dnx
-# "Integration tests" step below is DISABLED; Restore + Build still validate that the
-# test project compiles.
-# REVERT when NuGet publishing is restored (see the main repo's publish_prod.yml
-# "REVERT TO NUGET" note): un-skip the "Integration tests" step (original command is
-# preserved in the comment above it).
-# ─────────────────────────────────────────────────────────────────────────────
-
 on:
   push:
     branches: [master, main]
@@ -24,7 +13,7 @@ on:
       package_version:
         description: "GroupDocs.Parser.Mcp version on nuget.org to test"
         required: false
-        default: "26.10.2"
+        default: "26.11.0"
       image:
         description: "Container image to test (docker job). Blank = ghcr.io/groupdocs-parser/parser-net-mcp:latest"
         required: false
@@ -38,6 +27,11 @@ jobs:
   test:
     name: ${{ matrix.os }} · dnx
     runs-on: ${{ matrix.os }}
+    # A hung run must fail fast: macOS jobs were hanging in 'Integration tests'
+    # and getting killed at ~45 min with NO logs uploaded (BlobNotFound).
+    timeout-minutes: 20
+    # macOS is non-blocking across the family (open hang issue); Linux + Windows gate.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -47,7 +41,7 @@ jobs:
       MCP_PACKAGE_VERSION: >-
         ${{ github.event.inputs.package_version
             || github.event.client_payload.package_version
-            || '26.10.2' }}
+            || '26.11.0' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -89,22 +83,43 @@ jobs:
           echo "$GROUPDOCS_LICENSE" | base64 -d > "$RUNNER_TEMP/GroupDocs.lic"
           echo "GROUPDOCS_LICENSE_PATH=$RUNNER_TEMP/GroupDocs.lic" >> "$GITHUB_ENV"
 
+      # Pre-warm the dnx package cache AND surface the server's launch stderr.
+      # With a COLD dnx cache the fixture's in-pipe launch of a large package can fail
+      # ConnectAsync in ~2s ('server shut down unexpectedly') before the download
+      # completes - proven on Signature@26.9.0 (3 consecutive red runs cold, 42/42
+      # green after warm-up). Parser is a RID-specific tool: dnx fetches the small
+      # GroupDocs.Parser.Mcp pointer, then the ~230 MB GroupDocs.Parser.Mcp.<rid> package
+      # for this runner. This step downloads/launches the server once
+      # (stdin=/dev/null -> reads EOF -> clean exit 0; 124 = killed by timeout = also
+      # healthy) and prints stderr, which the fixture error hides.
+      - name: Pre-warm dnx package cache (+ launch diagnostics)
+        shell: bash
+        run: |
+          set +e
+          DNX=dnx
+          [ "$RUNNER_OS" = "Windows" ] && DNX=dnx.cmd
+          timeout 300 "$DNX" GroupDocs.Parser.Mcp@${MCP_PACKAGE_VERSION} --yes < /dev/null > dnx_probe_out.log 2> dnx_probe_err.log
+          code=$?
+          echo "probe exit=$code (0 or 124 = healthy; 127 = dnx not found; else see stderr)"
+          echo "--- stderr ---"; cat dnx_probe_err.log
+          echo "--- stdout (head) ---"; head -5 dnx_probe_out.log
+          exit 0
+
       - name: Restore
         run: dotnet restore
 
       - name: Build
         run: dotnet build --configuration Release --no-restore
 
-      # SKIPPED — Docker-first, not on NuGet (see the file-header note). REVERT: replace
-      # this notice step with the original dnx test run:
-      #   - name: Integration tests
-      #     run: >-
-      #       dotnet test --configuration Release --no-build
-      #       --logger "trx;LogFileName=integration.trx"
-      #       --logger "console;verbosity=detailed"
-      - name: Integration tests (SKIPPED — Parser is Docker-first, not on NuGet)
-        run: |
-          echo "::notice::Integration tests skipped — GroupDocs.Parser.Mcp is not published to NuGet (>250 MB, Docker-first). The test project compiled (Restore + Build). Re-enable the dnx run when NuGet publishing is restored."
+      # Category=Metered is excluded on purpose: those tests bill a real metered
+      # account per operation, so they run only from the dedicated `metered` workflow.
+      - name: Integration tests
+        run: >-
+          dotnet test --configuration Release --no-build
+          --filter "Category!=Metered"
+          --logger "trx;LogFileName=integration.trx"
+          --logger "console;verbosity=detailed"
+          --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type full
 
       - name: Upload test results
         if: always()
@@ -115,9 +130,8 @@ jobs:
           if-no-files-found: ignore
 
   # ───────────────────────────────────────────────────────────────────────────
-  # The channel that actually exercises this product. Parser ships Docker-only, so
-  # the dnx job above can never run its tests; this one pulls the published image and
-  # runs the same suite against it through the fixture's MCP_SERVER_IMAGE channel.
+  # The Docker channel: pulls the published image and runs the same suite against it
+  # through the fixture's MCP_SERVER_IMAGE channel.
   # Linux only: GitHub's Windows and macOS runners cannot run Linux containers.
   # ───────────────────────────────────────────────────────────────────────────
   docker:

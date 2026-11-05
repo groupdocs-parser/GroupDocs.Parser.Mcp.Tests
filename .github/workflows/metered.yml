@@ -2,9 +2,6 @@ name: metered
 
 # Verifies that metered (pay-per-use) licensing actually engages on the published artifact.
 #
-# Parser is Docker-only (the packed tool exceeds NuGet.org's 250 MB limit), so unlike the other
-# products this runs against the container image, through the fixture's MCP_SERVER_IMAGE channel.
-#
 # COST WARNING - every run of this workflow spends real credit. Unlike a licence file, a
 # metered key bills per billable operation, so this is deliberately NOT on the push or
 # pull_request path, and NOT nightly. Use a dedicated CI metered account with a capped
@@ -20,8 +17,8 @@ name: metered
 on:
   workflow_dispatch:
     inputs:
-      image:
-        description: "Container image to test (blank = ghcr.io/groupdocs-parser/parser-net-mcp:latest)"
+      package_version:
+        description: "GroupDocs.Parser.Mcp version on nuget.org to test (blank = latest)"
         required: false
         type: string
   schedule:
@@ -41,13 +38,12 @@ jobs:
   metered:
     name: metered licensing
     runs-on: ubuntu-latest
-    # Linux only, and not because of portability: GitHub's Windows and macOS runners cannot
-    # run Linux containers, and this verifies licensing rather than platform coverage.
-    timeout-minutes: 20
+    # One OS on purpose. This verifies licensing, not portability - the 3-OS matrix in
+    # integration.yml covers that, for free.
+    timeout-minutes: 15
 
     env:
-      MCP_SERVER_IMAGE: >-
-        ${{ inputs.image || 'ghcr.io/groupdocs-parser/parser-net-mcp:latest' }}
+      MCP_PACKAGE_VERSION: ${{ inputs.package_version || '26.11.0' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -79,11 +75,12 @@ jobs:
           fi
           echo "Metered secrets present."
 
-      - name: Pull image under test
+      - name: Install Linux native deps
         run: |
-          docker pull "$MCP_SERVER_IMAGE"
-          docker image inspect "$MCP_SERVER_IMAGE" \
-            --format 'testing {{index .Config.Labels "org.opencontainers.image.version"}} ({{.Id}})'
+          sudo apt-get update
+          # Same set as integration.yml and docker/Dockerfile: Parser reads images, it does
+          # not lay out text, so no MS core fonts.
+          sudo apt-get install -y --no-install-recommends libgdiplus libfontconfig1
 
       - name: Restore
         run: dotnet restore
@@ -91,8 +88,15 @@ jobs:
       - name: Build
         run: dotnet build --configuration Release --no-restore
 
-      # The fixture forwards these to the container by NAME (`docker -e GROUPDOCS_...`), so the
-      # values stay in the runner's environment and never reach a command line or an image layer.
+      # Pre-warm so a cold dnx cache cannot fail the launch and burn the run without
+      # actually testing anything (see integration.yml for the evidence behind this).
+      - name: Pre-warm dnx package cache
+        shell: bash
+        run: |
+          set +e
+          timeout 300 dnx "GroupDocs.Parser.Mcp@${MCP_PACKAGE_VERSION}" --yes < /dev/null
+          echo "pre-warm exit: $? (0 or 124 are both healthy)"
+
       - name: Metered tests
         env:
           GROUPDOCS_METERED_PUBLIC_KEY: ${{ secrets.GROUPDOCS_METERED_PUBLIC_KEY }}

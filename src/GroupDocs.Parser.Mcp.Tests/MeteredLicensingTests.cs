@@ -18,8 +18,9 @@ namespace GroupDocs.Parser.Mcp.IntegrationTests;
 /// silently no-opping and counting as Passed; the gating lives in the CI job, where it is
 /// visible, so here a missing key is a hard failure.</para>
 ///
-/// <para>Parser ships Docker-only, so these run against the image: set MCP_SERVER_IMAGE
-/// (see <see cref="McpServerFixture"/>).</para>
+/// <para>CI runs them against the published NuGet package (dnx); set MCP_SERVER_IMAGE or
+/// MCP_SERVER_DLL to run them against an image or a local build instead (see
+/// <see cref="McpServerFixture"/>).</para>
 /// </remarks>
 [Trait("Category", "Metered")]
 [Collection(McpServerCollection.Name)]

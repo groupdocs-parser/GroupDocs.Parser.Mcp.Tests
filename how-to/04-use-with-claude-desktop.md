@@ -27,7 +27,7 @@ Create the file if it doesn't exist.
     "groupdocs-parser": {
       "type": "stdio",
       "command": "dnx",
-      "args": ["GroupDocs.Parser.Mcp@26.4.4", "--yes"],
+      "args": ["GroupDocs.Parser.Mcp@26.11.0", "--yes"],
       "env": {
         "GROUPDOCS_MCP_STORAGE_PATH": "/Users/you/Documents"
       }

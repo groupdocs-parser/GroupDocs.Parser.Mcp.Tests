@@ -1,20 +1,20 @@
 # GroupDocs.Parser.Mcp.Tests
 
-Integration tests for the [`GroupDocs.Parser.Mcp`](https://github.com/groupdocs-parser/GroupDocs.Parser.Mcp)
-MCP server — exposes [GroupDocs.Parser](https://products.groupdocs.com/parser)
-as AI-callable tools.
+Integration tests for the [`GroupDocs.Parser.Mcp`](https://www.nuget.org/packages/GroupDocs.Parser.Mcp)
+NuGet package — an MCP server that exposes
+[GroupDocs.Parser](https://products.groupdocs.com/parser) as AI-callable tools.
 
-This repository validates the **published** distribution end-to-end: it
-launches the server, connects as an MCP client, and exercises every advertised
-tool against real document fixtures sourced from the upstream
+This repository validates the **published** artifacts end-to-end: it
+launches the server via `dnx` (or from the Docker image), connects as an MCP
+client, and exercises every advertised tool against real document fixtures
+sourced from the upstream
 [GroupDocs.Parser-for-.NET Examples](https://github.com/groupdocs-parser/GroupDocs.Parser-for-.NET).
 
-> **NOTE — Docker-first distribution**: as of 26.5.0, `GroupDocs.Parser.Mcp`
-> is shipped **only via Docker** because the engine DLL (~235 MB) exceeds
-> NuGet.org's 250 MB package-size limit. The `dnx GroupDocs.Parser.Mcp@26.5.0
-> --yes` route is currently blocked. Integration tests target the Docker
-> image at `ghcr.io/groupdocs-parser/parser-net-mcp:26.10.2`. See the main
-> repo's `changelog/001` for context.
+> Since 26.11.0 the server is on NuGet.org as a RID-specific .NET tool: a
+> small pointer package `GroupDocs.Parser.Mcp` plus one
+> `GroupDocs.Parser.Mcp.<rid>` package per platform, which `dnx` picks
+> automatically. Versions 26.10.2 and earlier exist only as Docker images
+> (`ghcr.io/groupdocs-parser/parser-net-mcp`).
 
 ## Documentation
 
@@ -31,7 +31,7 @@ tool against real document fixtures sourced from the upstream
 
 | Area | Covered by |
 |---|---|
-| Package installs and starts | [McpServerFixture](src/GroupDocs.Parser.Mcp.Tests/Fixtures/McpServerFixture.cs) |
+| Package installs and starts via `dnx` (or Docker) | [McpServerFixture](src/GroupDocs.Parser.Mcp.Tests/Fixtures/McpServerFixture.cs) |
 | MCP handshake, server info, tool list (6 tools) | [ToolDiscoveryTests](src/GroupDocs.Parser.Mcp.Tests/ToolDiscoveryTests.cs) |
 | `extract_text` — PDF / DOCX / EPUB / HTML, page parameter, password | [ExtractTextTests](src/GroupDocs.Parser.Mcp.Tests/ExtractTextTests.cs) |
 | `extract_images` — PDF + XLSX with embedded images, synthetic empty | [ExtractImagesTests](src/GroupDocs.Parser.Mcp.Tests/ExtractImagesTests.cs) |
@@ -49,18 +49,38 @@ Requires [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 dotnet test
 ```
 
-> **Note**: while the NuGet-publish path is blocked (see above), the test
-> fixture would launch the server via `dnx` against the published NuGet —
-> which won't resolve. Tests currently exercise the code paths but require
-> infrastructure changes (Docker-based test fixture) to run end-to-end.
-> Track as a follow-up item; the test suite itself is structurally complete.
+Test a specific published version (default `26.11.0`):
+
+```bash
+dotnet test -p:McpPackageVersion=26.11.0
+# or
+MCP_PACKAGE_VERSION=26.11.0 dotnet test
+```
+
+The first run downloads the platform package (~230 MB) — subsequent runs are
+cached.
+
+The fixture picks its launch channel from the environment — the first one set
+wins:
+
+| Variable | Channel |
+|---|---|
+| `MCP_SERVER_IMAGE` | `docker run` of that image, e.g. `ghcr.io/groupdocs-parser/parser-net-mcp:26.11.0` |
+| `MCP_SERVER_DLL` | `dotnet <dll>` — a local build, before it is published |
+| *(neither)* | `dnx` against the published NuGet package |
 
 ## CI
 
 [.github/workflows/integration.yml](.github/workflows/integration.yml) runs
 on push / PR / nightly cron / `workflow_dispatch` / `repository_dispatch`.
-Matrix: `ubuntu-latest`, `windows-latest`, `macos-latest`. Linux runners
-install `libgdiplus` + `libfontconfig1`.
+
+- **dnx job** — matrix `ubuntu-latest`, `windows-latest`, `macos-latest`
+  (macOS is non-blocking). Linux runners install `libgdiplus` + `libfontconfig1`.
+- **docker job** — `ubuntu-latest`, runs the same suite against the GHCR image
+  (`ghcr.io/groupdocs-parser/parser-net-mcp:latest` unless an `image` input is given).
+
+[.github/workflows/metered.yml](.github/workflows/metered.yml) runs the metered
+licensing tests via `dnx` (weekly + manual; each run spends real metered credit).
 
 ## Evaluation vs licensed mode
 
