@@ -13,7 +13,7 @@ on:
       package_version:
         description: "GroupDocs.Parser.Mcp version on nuget.org to test"
         required: false
-        default: "26.11.0"
+        default: "26.12.1"
       image:
         description: "Container image to test (docker job). Blank = ghcr.io/groupdocs-parser/parser-net-mcp:latest"
         required: false
@@ -41,7 +41,7 @@ jobs:
       MCP_PACKAGE_VERSION: >-
         ${{ github.event.inputs.package_version
             || github.event.client_payload.package_version
-            || '26.11.0' }}
+            || '26.12.1' }}
 
     steps:
       - uses: actions/checkout@v4

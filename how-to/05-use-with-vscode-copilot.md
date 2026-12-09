@@ -30,7 +30,7 @@ Create the file at the root of your workspace:
     "groupdocs-parser": {
       "type": "stdio",
       "command": "dnx",
-      "args": ["GroupDocs.Parser.Mcp@26.11.0", "--yes"],
+      "args": ["GroupDocs.Parser.Mcp@26.12.1", "--yes"],
       "env": {
         "GROUPDOCS_MCP_STORAGE_PATH": "${input:storage_path}"
       }
@@ -59,7 +59,7 @@ value.
       "args": [
         "run", "--rm", "-i",
         "-v", "${workspaceFolder}/documents:/data",
-        "ghcr.io/groupdocs-parser/parser-net-mcp:26.10.2"
+        "ghcr.io/groupdocs-parser/parser-net-mcp:26.12.1"
       ]
     }
   }

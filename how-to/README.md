@@ -4,7 +4,7 @@ Step-by-step guides for verifying and using every deployment channel of
 [`GroupDocs.Parser.Mcp`](https://www.nuget.org/packages/GroupDocs.Parser.Mcp).
 
 Each guide is self-contained — pick the one that matches your workflow. They
-all point at the same published release (`26.11.0` at time of writing).
+all point at the same published release (`26.12.1` at time of writing).
 
 | # | Guide | When to use |
 |---|---|---|
@@ -27,7 +27,7 @@ all point at the same published release (`26.11.0` at time of writing).
 
 ## Common context
 
-- All guides target `GroupDocs.Parser.Mcp@26.11.0`. Substitute a newer version
+- All guides target `GroupDocs.Parser.Mcp@26.12.1`. Substitute a newer version
   freely — the interfaces haven't changed.
 - Tools exposed on the wire (snake_case): `extract_text`, `extract_images`,
   `extract_metadata`, `extract_tables`, `extract_barcodes`, `get_document_info`.

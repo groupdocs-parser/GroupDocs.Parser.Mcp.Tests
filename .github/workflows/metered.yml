@@ -43,7 +43,7 @@ jobs:
     timeout-minutes: 15
 
     env:
-      MCP_PACKAGE_VERSION: ${{ inputs.package_version || '26.11.0' }}
+      MCP_PACKAGE_VERSION: ${{ inputs.package_version || '26.12.1' }}
 
     steps:
       - uses: actions/checkout@v4

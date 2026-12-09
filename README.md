@@ -1,5 +1,7 @@
 # GroupDocs.Parser.Mcp.Tests
 
+Tests for [GroupDocs.Parser MCP Server](https://products.groupdocs.com/parser/mcp/) · [documentation](https://docs.groupdocs.com/parser/mcp/)
+
 Integration tests for the [`GroupDocs.Parser.Mcp`](https://www.nuget.org/packages/GroupDocs.Parser.Mcp)
 NuGet package — an MCP server that exposes
 [GroupDocs.Parser](https://products.groupdocs.com/parser) as AI-callable tools.
@@ -49,12 +51,12 @@ Requires [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 dotnet test
 ```
 
-Test a specific published version (default `26.11.0`):
+Test a specific published version (default `26.12.1`):
 
 ```bash
-dotnet test -p:McpPackageVersion=26.11.0
+dotnet test -p:McpPackageVersion=26.12.1
 # or
-MCP_PACKAGE_VERSION=26.11.0 dotnet test
+MCP_PACKAGE_VERSION=26.12.1 dotnet test
 ```
 
 The first run downloads the platform package (~230 MB) — subsequent runs are
@@ -65,7 +67,7 @@ wins:
 
 | Variable | Channel |
 |---|---|
-| `MCP_SERVER_IMAGE` | `docker run` of that image, e.g. `ghcr.io/groupdocs-parser/parser-net-mcp:26.11.0` |
+| `MCP_SERVER_IMAGE` | `docker run` of that image, e.g. `ghcr.io/groupdocs-parser/parser-net-mcp:26.12.1` |
 | `MCP_SERVER_DLL` | `dotnet <dll>` — a local build, before it is published |
 | *(neither)* | `dnx` against the published NuGet package |
 

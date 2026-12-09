@@ -27,7 +27,7 @@ Create the file if it doesn't exist.
     "groupdocs-parser": {
       "type": "stdio",
       "command": "dnx",
-      "args": ["GroupDocs.Parser.Mcp@26.11.0", "--yes"],
+      "args": ["GroupDocs.Parser.Mcp@26.12.1", "--yes"],
       "env": {
         "GROUPDOCS_MCP_STORAGE_PATH": "/Users/you/Documents"
       }
@@ -76,7 +76,7 @@ where dnx.cmd        # Windows (from cmd)
       "args": [
         "run", "--rm", "-i",
         "-v", "/Users/you/Documents:/data",
-        "ghcr.io/groupdocs-parser/parser-net-mcp:26.10.2"
+        "ghcr.io/groupdocs-parser/parser-net-mcp:26.12.1"
       ]
     }
   }
