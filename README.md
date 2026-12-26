@@ -51,12 +51,12 @@ Requires [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 dotnet test
 ```
 
-Test a specific published version (default `26.12.1`):
+Test a specific published version (default `26.12.2`):
 
 ```bash
-dotnet test -p:McpPackageVersion=26.12.1
+dotnet test -p:McpPackageVersion=26.12.2
 # or
-MCP_PACKAGE_VERSION=26.12.1 dotnet test
+MCP_PACKAGE_VERSION=26.12.2 dotnet test
 ```
 
 The first run downloads the platform package (~230 MB) — subsequent runs are
@@ -67,7 +67,7 @@ wins:
 
 | Variable | Channel |
 |---|---|
-| `MCP_SERVER_IMAGE` | `docker run` of that image, e.g. `ghcr.io/groupdocs-parser/parser-net-mcp:26.12.1` |
+| `MCP_SERVER_IMAGE` | `docker run` of that image, e.g. `ghcr.io/groupdocs-parser/parser-net-mcp:26.12.2` |
 | `MCP_SERVER_DLL` | `dotnet <dll>` — a local build, before it is published |
 | *(neither)* | `dnx` against the published NuGet package |
 

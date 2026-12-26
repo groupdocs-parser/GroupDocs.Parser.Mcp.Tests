@@ -10,11 +10,11 @@
 
   <PropertyGroup Label="Package under test">
     <!-- Version of GroupDocs.Parser.Mcp on nuget.org to exercise.
-         Override on the command line: dotnet test -p:McpPackageVersion=26.12.1
+         Override on the command line: dotnet test -p:McpPackageVersion=26.12.2
 
          On NuGet since 26.11.0 as a RID-specific tool: dnx fetches the small pointer
          package GroupDocs.Parser.Mcp, then the ~230 MB GroupDocs.Parser.Mcp.<rid> package
          for this machine (26.10.2 and earlier exist only as Docker images). -->
-    <McpPackageVersion Condition="'$(McpPackageVersion)' == ''">26.12.1</McpPackageVersion>
+    <McpPackageVersion Condition="'$(McpPackageVersion)' == ''">26.12.2</McpPackageVersion>
   </PropertyGroup>
 </Project>

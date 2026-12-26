@@ -41,7 +41,7 @@ copy-pasteable snippet generated from the package's embedded
 `.mcp/server.json`. The snippet should contain:
 
 - `command: "dnx"`
-- `args: ["GroupDocs.Parser.Mcp@26.12.1", "--yes"]`
+- `args: ["GroupDocs.Parser.Mcp@26.12.2", "--yes"]`
 - `env` block with `GROUPDOCS_MCP_STORAGE_PATH`, `GROUPDOCS_MCP_OUTPUT_PATH`,
   `GROUPDOCS_LICENSE_PATH`.
 
@@ -51,7 +51,7 @@ directly by downloading that `.nupkg`:
 
 ```bash
 curl -L -o pkg.nupkg \
-  https://www.nuget.org/api/v2/package/GroupDocs.Parser.Mcp/26.12.1
+  https://www.nuget.org/api/v2/package/GroupDocs.Parser.Mcp/26.12.2
 unzip -p pkg.nupkg .mcp/server.json | jq
 ```
 
@@ -61,7 +61,7 @@ Expected top-level fields:
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
   "name": "io.github.groupdocs-parser/groupdocs-parser-mcp",
-  "version": "26.12.1",
+  "version": "26.12.2",
   "packages": [ { "registryType": "nuget", "identifier": "GroupDocs.Parser.Mcp", ... } ],
   "repository": { "url": "https://github.com/groupdocs-parser/GroupDocs.Parser.Mcp" }
 }
@@ -89,7 +89,7 @@ package with the `McpServer` type.
 Claude Desktop doesn't (yet) have built-in registry search, but you can confirm
 discoverability indirectly:
 
-- `dnx GroupDocs.Parser.Mcp@26.12.1 --yes` resolves from nuget.org (the first run downloads the ~230 MB platform package).
+- `dnx GroupDocs.Parser.Mcp@26.12.2 --yes` resolves from nuget.org (the first run downloads the ~230 MB platform package).
 - The snippet on the NuGet package page pastes directly into
   `claude_desktop_config.json` without edits (other than `storage_path`).
 
@@ -106,7 +106,7 @@ curl -s https://registry.modelcontextprotocol.io/v0/servers/io.github.groupdocs-
   | jq '.server | {version, packages: [.packages[] | {registryType, identifier, version}]}'
 ```
 
-Expect `version` = `26.12.1` (or newer) and a package with
+Expect `version` = `26.12.2` (or newer) and a package with
 `registryType: "nuget"`, `identifier: "GroupDocs.Parser.Mcp"`. An `oci` entry
 means you are looking at a release from before 26.11.0.
 

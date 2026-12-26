@@ -36,7 +36,7 @@ This repo validates the **published distribution** end-to-end and doubles as a r
 
 ## Key facts for AI agents
 
-- Testing the published artifacts, not the source. No project reference to the server. The fixture launches the server via MCP_SERVER_IMAGE (docker run), else MCP_SERVER_DLL (dotnet <dll>), else dnx against nuget.org; the version under test is McpPackageVersion (default 26.12.1) or MCP_PACKAGE_VERSION.
+- Testing the published artifacts, not the source. No project reference to the server. The fixture launches the server via MCP_SERVER_IMAGE (docker run), else MCP_SERVER_DLL (dotnet <dll>), else dnx against nuget.org; the version under test is McpPackageVersion (default 26.12.2) or MCP_PACKAGE_VERSION.
 - CI: integration.yml runs the dnx suite on ubuntu / windows / macos (macOS non-blocking) plus a docker job against the GHCR image; metered.yml runs via dnx.
 - Tool names on the wire are snake_case: extract_text, extract_images, extract_metadata, extract_tables, extract_barcodes, get_document_info.
 - Evaluation-mode is non-blocking — the engine still produces output, just possibly truncated / watermarked. Tests pass regardless of license.

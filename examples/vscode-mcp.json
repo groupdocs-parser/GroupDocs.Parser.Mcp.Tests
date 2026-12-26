@@ -11,7 +11,7 @@
     "groupdocs-parser": {
       "type": "stdio",
       "command": "dnx",
-      "args": ["GroupDocs.Parser.Mcp@26.12.1", "--yes"],
+      "args": ["GroupDocs.Parser.Mcp@26.12.2", "--yes"],
       "env": {
         "GROUPDOCS_MCP_STORAGE_PATH": "${input:storage_path}"
       }

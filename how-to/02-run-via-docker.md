@@ -3,7 +3,7 @@
 The MCP server is published as a container image to the GitHub Container Registry:
 `ghcr.io/groupdocs-parser/parser-net-mcp`. There is no Docker Hub mirror for Parser.
 
-Each release is tagged with its version (`:26.12.1`) and `:latest`.
+Each release is tagged with its version (`:26.12.2`) and `:latest`.
 
 ## Prerequisites
 
@@ -22,7 +22,7 @@ On **Windows specifically**, Docker Desktop must have access to the drive your s
 ```bash
 docker run --rm -i \
   -v $(pwd)/documents:/data \
-  ghcr.io/groupdocs-parser/parser-net-mcp:26.12.1
+  ghcr.io/groupdocs-parser/parser-net-mcp:26.12.2
 ```
 
 - `--rm` — delete the container when it exits.
@@ -33,10 +33,10 @@ The image sets `ENV GROUPDOCS_MCP_STORAGE_PATH=/data` and declares `VOLUME /data
 
 ## Pinned vs always-latest
 
-Each release pushes both `:<version>` (e.g. `:26.12.1`) and updates `:latest` to point at it. Pick the tag that matches how you want to handle upgrades:
+Each release pushes both `:<version>` (e.g. `:26.12.2`) and updates `:latest` to point at it. Pick the tag that matches how you want to handle upgrades:
 
 ```bash
-docker pull ghcr.io/groupdocs-parser/parser-net-mcp:26.12.1   # pinned to exact version
+docker pull ghcr.io/groupdocs-parser/parser-net-mcp:26.12.2   # pinned to exact version
 docker pull ghcr.io/groupdocs-parser/parser-net-mcp:latest   # floats to most recent push
 ```
 
@@ -56,7 +56,7 @@ docker run --pull always --rm -i \
 
 | Tag strategy | Behaviour | Best for |
 |---|---|---|
-| `:26.12.1` | Locked to that release. No surprise upgrades. | Committed configs, CI, shared team setups. |
+| `:26.12.2` | Locked to that release. No surprise upgrades. | Committed configs, CI, shared team setups. |
 | `:latest` (default `--pull missing`) | Stays on the version you first pulled. Manual `docker pull :latest` to refresh. | Solo devs upgrading on a schedule (e.g. once a month). |
 | `:latest` + `--pull always` | Probes registry on every container start. | Always-current dev machines; tolerate +1–10s startup. |
 
@@ -81,7 +81,7 @@ Or once the server is running, the MCP `initialize` response includes `serverInf
   sleep 2
 ) | docker run --rm -i \
     -v $(pwd)/documents:/data \
-    ghcr.io/groupdocs-parser/parser-net-mcp:26.12.1 2>/dev/null
+    ghcr.io/groupdocs-parser/parser-net-mcp:26.12.2 2>/dev/null
 ```
 
 Expected: two JSON-RPC responses on stdout. The second includes `extract_text`
@@ -94,7 +94,7 @@ A reference compose file lives at [examples/docker-compose.yml](../examples/dock
 ```yaml
 services:
   groupdocs-parser-mcp:
-    image: ghcr.io/groupdocs-parser/parser-net-mcp:26.12.1
+    image: ghcr.io/groupdocs-parser/parser-net-mcp:26.12.2
     stdin_open: true
     tty: false
     environment:
@@ -123,7 +123,7 @@ Compose is useful for local development, but MCP clients like Claude Desktop / V
       "args": [
         "run", "--rm", "-i",
         "-v", "/absolute/path/to/documents:/data",
-        "ghcr.io/groupdocs-parser/parser-net-mcp:26.12.1"
+        "ghcr.io/groupdocs-parser/parser-net-mcp:26.12.2"
       ]
     }
   }
@@ -143,7 +143,7 @@ docker run --rm -i \
   -v $(pwd)/documents:/data \
   -v $(pwd)/secrets/GroupDocs.Total.lic:/licenses/GroupDocs.Total.lic:ro \
   -e GROUPDOCS_LICENSE_PATH=/licenses/GroupDocs.Total.lic \
-  ghcr.io/groupdocs-parser/parser-net-mcp:26.12.1
+  ghcr.io/groupdocs-parser/parser-net-mcp:26.12.2
 ```
 
 Without the license, `extract_metadata` returns the evaluation-mode error
@@ -153,7 +153,7 @@ Without the license, `extract_metadata` returns the evaluation-mode error
 
 ```bash
 # Inspect the image (entrypoint, env, user)
-docker inspect ghcr.io/groupdocs-parser/parser-net-mcp:26.12.1 \
+docker inspect ghcr.io/groupdocs-parser/parser-net-mcp:26.12.2 \
   --format '{{json .Config}}' | jq
 
 # Expected:
